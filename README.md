@@ -13,4 +13,5 @@ Script shell đơn giản giúp dọn dẹp bộ nhớ đệm (Cache) của ngư
 Mở **Terminal** trên macOS và chạy lệnh sau:
 
 ```zsh
-curl -fsSL "[https://raw.githubusercontent.com/anhduytan2000-netizen/clearmac/main/code](https://raw.githubusercontent.com/anhduytan2000-netizen/clearmac/main/code)" | zsh
+curl -fsSL "https://raw.githubusercontent.com/anhduytan2000-netizen/clearmac/main/code" | zsh
+
