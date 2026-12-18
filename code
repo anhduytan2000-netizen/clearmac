@@ -1,0 +1,69 @@
+#!/bin/zsh
+
+CACHE_DIR="$HOME/Library/Caches"
+TRASH_DIR="$HOME/.Trash"
+
+get_size_kb() {
+  if [ -d "$1" ]; then
+    du -sk "$1" 2>/dev/null | awk '{print $1}'
+  else
+    echo 0
+  fi
+}
+
+format_size() {
+  local kb="${1:-0}"
+  awk -v kb="$kb" 'BEGIN {
+    if (kb >= 1048576) printf "%.2f GB", kb / 1048576;
+    else if (kb >= 1024) printf "%.2f MB", kb / 1024;
+    else printf "%d KB", kb;
+  }'
+}
+
+echo "=========================================="
+echo "  DON BO NHO DEM & THUNG RAC TREN macOS"
+echo "=========================================="
+
+CACHE_TRUOC=$(get_size_kb "$CACHE_DIR")
+TRASH_TRUOC=$(get_size_kb "$TRASH_DIR")
+O_TRUOC=$(df -h / | awk 'NR==2 {print $4}')
+
+echo "Bo nho dem hien tai : $(format_size "$CACHE_TRUOC")"
+echo "Thung rac hien tai  : $(format_size "$TRASH_TRUOC")"
+echo "O dia con trong     : $O_TRUOC"
+echo ""
+
+echo "[1/2] Dang xoa bo nho dem nguoi dung ($CACHE_DIR)..."
+if [ -d "$CACHE_DIR" ]; then
+  find "$CACHE_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null
+fi
+CACHE_SAU=$(get_size_kb "$CACHE_DIR")
+CACHE_DA_XOA=$(( CACHE_TRUOC > CACHE_SAU ? CACHE_TRUOC - CACHE_SAU : 0 ))
+echo "-> Da giai phong: $(format_size "$CACHE_DA_XOA")"
+echo ""
+
+echo -n "[2/2] Ban co muon xoa vinh vien Thung rac khong? (y/n): "
+read -r XAC_NHAN < /dev/tty
+TRASH_DA_XOA=0
+
+if [[ "$XAC_NHAN" == "y" || "$XAC_NHAN" == "Y" ]]; then
+  echo "Dang lam trong Thung rac ($TRASH_DIR)..."
+  if [ -d "$TRASH_DIR" ]; then
+    find "$TRASH_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null
+  fi
+  TRASH_SAU=$(get_size_kb "$TRASH_DIR")
+  TRASH_DA_XOA=$(( TRASH_TRUOC > TRASH_SAU ? TRASH_TRUOC - TRASH_SAU : 0 ))
+  echo "-> Da giai phong: $(format_size "$TRASH_DA_XOA")"
+else
+  echo "-> Bo qua Thung rac."
+fi
+
+TONG_DA_XOA=$(( CACHE_DA_XOA + TRASH_DA_XOA ))
+O_SAU=$(df -h / | awk 'NR==2 {print $4}')
+
+echo ""
+echo "=========================================="
+echo "Tong dung luong da don : $(format_size "$TONG_DA_XOA")"
+echo "O dia trong hien tai   : $O_SAU"
+echo "Hoan tat!"
+echo "=========================================="
